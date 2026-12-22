@@ -1,0 +1,11 @@
+{
+  "expire": "2026-12-31",
+  "plans": [
+    { "name": "月付", "price": 5, "days": 30 },
+    { "name": "年付", "price": 50, "days": 365, "badge": "省 10 元" }
+  ],
+  "wechat_qr": "./wxpay.png",
+  "alipay_qr": "./alipay.png",
+  "contact": "转账后把截图发我，当天开通",
+  "note": "个人收款码无法自动确认到账，付款后请发截图。"
+}
