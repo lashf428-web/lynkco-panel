@@ -16,13 +16,20 @@
 :root{--bg:#0f1115;--card:#181b21;--line:#262b34;--txt:#eef1f6;--sub:#8b93a4;--brand:#ff5a1f;--ok:#28c76f;--warn:#ffab00;--err:#ff4d4f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 14px calc(40px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#ff5a1f,#ff8f52);display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff}
 h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
 .meta{font-size:12px;color:var(--sub);margin-top:2px}
 .spacer{flex:1}
-button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 12px;font-size:13px}
+button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 12px;font-size:13px;font-family:inherit}
 button:active{transform:scale(.97)}
+button.brand{background:linear-gradient(135deg,#ff5a1f,#ff8f52);border:0;color:#fff;font-weight:600}
+.svc{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.svc .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.svc.warn .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.svc.err .dot{background:var(--err);box-shadow:0 0 8px var(--err)}
+.svc .grow{flex:1;color:var(--sub)}
+.svc b{color:var(--txt)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpi .k{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
@@ -55,6 +62,24 @@ section{margin-top:18px}
 .spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:10px}
 .spark i{flex:1;background:linear-gradient(180deg,#ff5a1f,#ff8f5266);border-radius:3px;min-height:3px;opacity:.9}
 footer{margin-top:22px;text-align:center;color:#5a6272;font-size:11px}
+/* 续费弹层 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.mask.on{display:flex}
+.sheet{background:#15181e;border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:520px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet p{margin:0 0 14px;font-size:12px;color:var(--sub)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.plan{background:#1d222b;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative}
+.plan .p{font-size:22px;font-weight:700;color:var(--brand)}
+.plan .p small{font-size:12px;font-weight:400;color:var(--sub)}
+.plan .d{font-size:12px;color:var(--sub);margin-top:2px}
+.plan .tag{position:absolute;top:-8px;right:8px;background:var(--brand);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qr{background:#fff;border-radius:12px;padding:8px;text-align:center}
+.qr img{width:100%;display:block;border-radius:8px}
+.qr .ph{aspect-ratio:1;display:grid;place-items:center;color:#9aa0a6;font-size:12px;background:#f2f3f5;border-radius:8px}
+.qr .lbl{color:#333;font-size:12px;margin-top:6px;font-weight:600}
+.sheet .tip{font-size:12px;color:var(--sub);margin-top:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -65,8 +90,14 @@ footer{margin-top:22px;text-align:center;color:#5a6272;font-size:11px}
     <div class="meta" id="meta">加载中…</div>
   </div>
   <div class="spacer"></div>
-  <button onclick="load()">刷新</button>
+  <button id="renewBtn" class="brand">续费</button>
 </header>
+
+<div class="svc" id="svc" style="display:none">
+  <span class="dot"></span>
+  <div class="grow">服务有效期 <b id="svc-exp">–</b></div>
+  <span id="svc-left">–</span>
+</div>
 
 <div class="grid">
   <div class="kpi"><div class="k"><span>账号总数</span></div><div class="v" id="k-acc">–</div></div>
@@ -92,19 +123,74 @@ footer{margin-top:22px;text-align:center;color:#5a6272;font-size:11px}
 
 <footer>数据由 GitHub Actions 自动推送 · 每次执行后刷新</footer>
 
+<div class="mask" id="mask">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <h3>续费</h3>
+    <p id="renewSub">选择套餐后扫码支付</p>
+    <div class="plans" id="plans"></div>
+    <div class="qrs">
+      <div class="qr">
+        <img id="qrWx" alt="微信收款码">
+        <div class="ph" id="phWx">收款码待上传</div>
+        <div class="lbl">微信支付</div>
+      </div>
+      <div class="qr">
+        <img id="qrAli" alt="支付宝收款码">
+        <div class="ph" id="phAli">收款码待上传</div>
+        <div class="lbl">支付宝</div>
+      </div>
+    </div>
+    <div class="tip" id="tip"></div>
+    <button style="width:100%;margin-top:14px" onclick="closeRenew()">关闭</button>
+  </div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 const fmt=n=>n===null||n===undefined||n===''?'–':Number(n).toLocaleString('zh-CN');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dlt=n=>n>0?`<span class="up">+${n}</span>`:(n<0?`<span class="up" style="color:#ff4d4f">${n}</span>`:`<span class="flat">±0</span>`);
+let SVC=null;
+
+async function jget(p){const r=await fetch(p+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 
 async function load(){
   try{
-    const r=await fetch('./data.json?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    render(await r.json());
+    const [d,svc]=await Promise.all([jget('./data.json'),jget('./service.json').catch(()=>null)]);
+    if(svc){SVC=svc;renderService(svc);}
+    render(d);
   }catch(e){ $('meta').textContent='数据加载失败：'+e.message; }
 }
+
+function renderService(svc){
+  const exp=new Date((svc.expire||'')+'T23:59:59');
+  const days=Math.ceil((exp-Date.now())/86400000);
+  const box=$('svc'); box.style.display='flex';
+  $('svc-exp').textContent=svc.expire||'—';
+  const left=$('svc-left');
+  if(!svc.expire||isNaN(days)){ left.textContent=''; }
+  else if(days<0){ box.className='svc err'; left.textContent='已到期'; }
+  else if(days<=7){ box.className='svc warn'; left.textContent='剩 '+days+' 天'; }
+  else { box.className='svc'; left.textContent='剩 '+days+' 天'; }
+  $('renewSub').textContent=(days>=0?'当前剩余 '+days+' 天，续费后顺延':'服务已到期，续费后恢复')+' · 支付后把截图发我当天开通';
+  $('plans').innerHTML=(svc.plans||[]).map(p=>`<div class="plan">${p.badge?`<div class="tag">${esc(p.badge)}</div>`:''}<div class="p">¥${esc(p.price)}<small> / ${p.days>=365?'年':'月'}</small></div><div class="d">${esc(p.name)} · ${p.days} 天</div></div>`).join('');
+  $('tip').innerHTML=`转账备注写账号尾号，付款后${esc(svc.contact||'联系我')}。<br>${esc(svc.note||'')}`;
+  bindQr('qrWx','phWx',svc.wechat_qr);
+  bindQr('qrAli','phAli',svc.alipay_qr);
+}
+
+function bindQr(imgId,phId,url){
+  const img=$(imgId), ph=$(phId);
+  if(!url){ img.style.display='none'; ph.style.display='grid'; return; }
+  img.onload=()=>{img.style.display='block';ph.style.display='none';};
+  img.onerror=()=>{img.style.display='none';ph.style.display='grid';ph.textContent='收款码待上传';};
+  img.src=url;
+}
+
+function openRenew(){ $('mask').classList.add('on'); }
+function closeRenew(){ $('mask').classList.remove('on'); }
+$('renewBtn').onclick=openRenew;
+$('mask').onclick=closeRenew;
 
 function render(d){
   const accs=d.accounts||[], hist=d.history||[];
@@ -122,7 +208,7 @@ function render(d){
     if(a.error) st[0]='err', st[1]='异常';
     const tasks=(a.tasks||[]).map(t=>`<div class="task"><b>${esc(t.name)}</b><span>${esc(t.status)}</span></div>`).join('');
     return `<div class="acct">
-      <div class="acct-top"><div class="name">${esc(a.name||a.id)}</div><div class="pill ${st[0]}">${st[1]}</div><div class="spacer" style="flex:1"></div><div class="meta">${esc(a.last_run||'')}</div></div>
+      <div class="acct-top"><div class="name">${esc(a.name||a.id)}</div><div class="pill ${st[0]}">${st[1]}</div><div style="flex:1"></div><div class="meta">${esc(a.last_run||'')}</div></div>
       <div class="row">
         <div class="cell"><div class="k">Co 积分</div><div class="v">${fmt(a.co)} ${dlt(a.co_delta||0)}</div></div>
         <div class="cell"><div class="k">能量体</div><div class="v">${fmt(a.growth)} ${dlt(a.growth_delta||0)}</div></div>
