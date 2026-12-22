@@ -6,6 +6,6 @@
   ],
   "wechat_qr": "./wxpay.png",
   "alipay_qr": "./alipay.png",
-  "contact": "转账后把截图发我，当天开通",
+  "contact": "把截图发我，当天开通",
   "note": "个人收款码无法自动确认到账，付款后请发截图。"
 }
