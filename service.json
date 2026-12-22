@@ -4,8 +4,8 @@
     { "name": "月付", "price": 5, "days": 30 },
     { "name": "年付", "price": 50, "days": 365, "badge": "省 10 元" }
   ],
-  "wechat_qr": "./wxpay.png",
-  "alipay_qr": "./alipay.png",
+  "wechat_qr": "https://aka.doubaocdn.com/s/JleHnEwoRb",
+  "alipay_qr": "https://aka.doubaocdn.com/s/X5ipd0lNkg",
   "contact": "把截图发我，当天开通",
-  "note": "个人收款码无法自动确认到账，付款后请发截图。"
+  "note": "个人收款码无法自动确认到账，付款后请发截图核对。"
 }
