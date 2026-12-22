@@ -40,12 +40,16 @@ section{margin-top:18px}
 .sec-title{font-size:14px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:6px}
 .sec-title span{font-size:12px;color:var(--sub);font-weight:400}
 .acct{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.acct-top{display:flex;align-items:center;gap:8px}
+.acct.off{opacity:.72;border-color:#3a2a1e}
+.acct-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .name{font-weight:700;font-size:15px}
 .pill{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
 .pill.ok{background:rgba(40,199,111,.14);color:var(--ok)}
 .pill.warn{background:rgba(255,171,0,.14);color:var(--warn)}
 .pill.err{background:rgba(255,77,79,.14);color:var(--err)}
+.svcnote{font-size:12px;color:var(--sub);margin-top:8px}
+.svcnote b{color:var(--txt)}
+.svcnote a{color:var(--brand);text-decoration:none}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .cell{background:#12151b;border-radius:10px;padding:9px 10px}
 .cell .k{font-size:11px;color:var(--sub)}
@@ -62,7 +66,6 @@ section{margin-top:18px}
 .spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:10px}
 .spark i{flex:1;background:linear-gradient(180deg,#ff5a1f,#ff8f5266);border-radius:3px;min-height:3px;opacity:.9}
 footer{margin-top:22px;text-align:center;color:#5a6272;font-size:11px}
-/* 续费弹层 */
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .mask.on{display:flex}
 .sheet{background:#15181e;border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:520px;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
@@ -95,7 +98,7 @@ footer{margin-top:22px;text-align:center;color:#5a6272;font-size:11px}
 
 <div class="svc" id="svc" style="display:none">
   <span class="dot"></span>
-  <div class="grow">服务有效期 <b id="svc-exp">–</b></div>
+  <div class="grow">看板服务有效期 <b id="svc-exp">–</b></div>
   <span id="svc-left">–</span>
 </div>
 
@@ -148,7 +151,7 @@ footer{margin-top:22px;text-align:center;color:#5a6272;font-size:11px}
 <script>
 const $=id=>document.getElementById(id);
 const fmt=n=>n===null||n===undefined||n===''?'–':Number(n).toLocaleString('zh-CN');
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
 const dlt=n=>n>0?`<span class="up">+${n}</span>`:(n<0?`<span class="up" style="color:#ff4d4f">${n}</span>`:`<span class="flat">±0</span>`);
 let SVC=null;
 
@@ -196,24 +199,35 @@ function render(d){
   const accs=d.accounts||[], hist=d.history||[];
   $('meta').textContent='更新于 '+(d.updated_at||'—')+' · 共 '+(accs.length||0)+' 个账号';
   $('k-acc').textContent=accs.length;
-  const signed=accs.filter(a=>a.signed_today).length;
-  $('k-signed').textContent=signed+' / '+accs.length;
+  const act=accs.filter(a=>!a.paused);
+  const signed=act.filter(a=>a.signed_today).length;
+  $('k-signed').textContent=signed+' / '+act.length;
   const co=accs.reduce((s,a)=>s+(a.co||0),0), gr=accs.reduce((s,a)=>s+(a.growth||0),0);
   const cod=accs.reduce((s,a)=>s+(a.co_delta||0),0), grd=accs.reduce((s,a)=>s+(a.growth_delta||0),0);
   $('k-co').textContent=fmt(co); $('k-co-d').innerHTML=dlt(cod);
   $('k-gr').textContent=fmt(gr); $('k-gr-d').innerHTML=dlt(grd);
 
   $('accounts').innerHTML = accs.length? accs.map(a=>{
-    const st=a.signed_today?['ok','今日已签到']:['warn','今日未签到'];
-    if(a.error) st[0]='err', st[1]='异常';
+    let st;
+    if(a.paused) st=['err','已暂停'];
+    else if(a.error) st=['err','异常'];
+    else if(a.signed_today) st=['ok','今日已签到'];
+    else st=['warn','今日未签到'];
+    let svcPill='';
+    if(a.paused) svcPill='';
+    else if(a.service_days!=null && a.service_days!==undefined) svcPill=`<div class="pill ${a.service_days<=7?'warn':'ok'}">服务剩 ${a.service_days} 天</div>`;
     const tasks=(a.tasks||[]).map(t=>`<div class="task"><b>${esc(t.name)}</b><span>${esc(t.status)}</span></div>`).join('');
-    return `<div class="acct">
-      <div class="acct-top"><div class="name">${esc(a.name||a.id)}</div><div class="pill ${st[0]}">${st[1]}</div><div style="flex:1"></div><div class="meta">${esc(a.last_run||'')}</div></div>
+    const note = a.paused
+      ? `<div class="svcnote">服务已于 <b>${esc(a.service_expire||a.service||'')}</b> 到期，自动签到已停止。续费后次日自动恢复。<a href="javascript:openRenew()">去续费</a></div>`
+      : (a.service_days!=null && a.service_days<=7 ? `<div class="svcnote">服务还有 <b>${a.service_days}</b> 天到期，记得续费。<a href="javascript:openRenew()">去续费</a></div>` : '');
+    return `<div class="acct${a.paused?' off':''}">
+      <div class="acct-top"><div class="name">${esc(a.name||a.id)}</div><div class="pill ${st[0]}">${st[1]}</div>${svcPill}<div style="flex:1"></div><div class="meta">${esc(a.last_run||'')}</div></div>
       <div class="row">
         <div class="cell"><div class="k">Co 积分</div><div class="v">${fmt(a.co)} ${dlt(a.co_delta||0)}</div></div>
         <div class="cell"><div class="k">能量体</div><div class="v">${fmt(a.growth)} ${dlt(a.growth_delta||0)}</div></div>
         <div class="cell"><div class="k">连续签到</div><div class="v">${fmt(a.continue_days)}<span style="font-size:12px;font-weight:400;color:#8b93a4"> 天</span></div></div>
       </div>
+      ${note}
       ${tasks?`<div class="tasks">${tasks}</div>`:''}
     </div>`;
   }).join('') : '<div class="hist"><div class="empty">还没有数据，等工作流跑一次就会自动出现</div></div>';
@@ -222,7 +236,7 @@ function render(d){
   const max=Math.max(1,...last.map(h=>h.co||0));
   $('spark').innerHTML = last.length? last.map(h=>`<i title="${esc(h.t)} Co ${h.co}" style="height:${Math.max(6,(h.co||0)/max*100)}%"></i>`).join('') : '<div class="empty" style="width:100%">暂无</div>';
 
-  $('hist').innerHTML = hist.length? hist.slice().reverse().slice(0,20).map(h=>`<div class="hrow"><div class="t">${esc((h.t||'').slice(5,16))}</div><div class="n">${esc(h.name||h.account)}</div><div class="pill ${h.signed?'ok':'warn'}">${esc(h.sign_status||'')}</div></div>`).join('') : '<div class="empty">暂无记录</div>';
+  $('hist').innerHTML = hist.length? hist.slice().reverse().slice(0,20).map(h=>`<div class="hrow"><div class="t">${esc((h.t||'').slice(5,16))}</div><div class="n">${esc(h.name||h.account)}</div><div class="pill ${h.sign_status==='暂停'?'err':(h.signed?'ok':'warn')}">${esc(h.sign_status||'')}</div></div>`).join('') : '<div class="empty">暂无记录</div>';
 }
 load();
 
