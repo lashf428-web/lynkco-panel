@@ -7,5 +7,8 @@
   "wechat_qr": "https://aka.doubaocdn.com/s/06qCjDI8ES",
   "alipay_qr": "https://aka.doubaocdn.com/s/roiqPdyWIL",
   "contact": "把截图发我，当天开通",
-  "note": "个人收款码无法自动确认到账，付款后请发截图核对。"
+  "note": "个人收款码无法自动确认到账，付款后请发截图核对。",
+  "slots": {
+    "2": { "label": "客户账号", "expire": "2026-12-31" }
+  }
 }
