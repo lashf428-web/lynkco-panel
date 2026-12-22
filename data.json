@@ -1,5 +1,48 @@
 {
-  "updated_at": "",
-  "accounts": [],
-  "history": []
+  "updated_at": "2026-12-22 10:17",
+  "accounts": [
+    {
+      "id": "LYNKCO_SESSION",
+      "name": "Co***Kb",
+      "last_run": "2026-12-22 10:17:08 (UTC+8)",
+      "co": 125,
+      "growth": 534,
+      "coupons": 22,
+      "continue_days": 1,
+      "writeback": "已自动回写续期 Session 到 Secret `LYNKCO_SESSION`",
+      "sign_status": "跳过",
+      "signed_today": true,
+      "error": false,
+      "tasks": [
+        {
+          "name": "每日安全签到",
+          "status": "跳过",
+          "detail": "今日 (2026-12-22) 已签到，幂等跳过"
+        },
+        {
+          "name": "分享热爱任务",
+          "status": "跳过",
+          "detail": "今日「分享热爱」任务已完成，幂等跳过"
+        },
+        {
+          "name": "免费优惠券拉取",
+          "status": "跳过",
+          "detail": "扫描 15 张在架券，无新增符合条件的免费券（跳过条件不符 2 张、积分券 1 张）"
+        }
+      ],
+      "co_delta": 0,
+      "growth_delta": 0
+    }
+  ],
+  "history": [
+    {
+      "t": "2026-12-22 10:17:08 (UTC+8)",
+      "account": "LYNKCO_SESSION",
+      "name": "Co***Kb",
+      "sign_status": "跳过",
+      "signed": true,
+      "co": 125,
+      "growth": 534
+    }
+  ]
 }
