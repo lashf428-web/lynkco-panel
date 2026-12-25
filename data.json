@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-25 03:38",
+  "updated_at": "2026-12-25 15:43",
   "accounts": [
     {
       "id": "LYNKCO_SESSION",
       "name": "Co***Kb",
-      "last_run": "2026-12-25 03:38:25 (UTC+8)",
+      "last_run": "2026-12-25 15:43:03 (UTC+8)",
       "co": 160,
       "growth": 548,
       "coupons": 22,
@@ -12,19 +12,19 @@
       "writeback": "已自动回写续期 Session 到 Secret `LYNKCO_SESSION`",
       "service": "",
       "paused": false,
-      "sign_status": "成功",
+      "sign_status": "跳过",
       "signed_today": true,
       "error": false,
       "tasks": [
         {
           "name": "每日安全签到",
-          "status": "成功",
-          "detail": "签到成功（Native 203760416 + SIGN_IN）"
+          "status": "跳过",
+          "detail": "今日 (2026-12-25) 已签到，幂等跳过"
         },
         {
           "name": "分享热爱任务",
-          "status": "成功",
-          "detail": "自动分享 + 模拟浏览完成 (article=2134507515147345920)"
+          "status": "跳过",
+          "detail": "今日「分享热爱」任务已完成，幂等跳过"
         },
         {
           "name": "免费优惠券拉取",
@@ -34,8 +34,8 @@
       ],
       "service_active": true,
       "service_days": null,
-      "co_delta": 5,
-      "growth_delta": 3
+      "co_delta": 0,
+      "growth_delta": 0
     }
   ],
   "history": [
@@ -98,6 +98,15 @@
       "account": "LYNKCO_SESSION",
       "name": "Co***Kb",
       "sign_status": "成功",
+      "signed": true,
+      "co": 160,
+      "growth": 548
+    },
+    {
+      "t": "2026-12-25 15:43:03 (UTC+8)",
+      "account": "LYNKCO_SESSION",
+      "name": "Co***Kb",
+      "sign_status": "跳过",
       "signed": true,
       "co": 160,
       "growth": 548
