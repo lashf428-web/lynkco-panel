@@ -1,41 +1,41 @@
 {
-  "updated_at": "2026-12-31 16:00",
+  "updated_at": "2027-01-01 04:39",
   "accounts": [
     {
       "id": "LYNKCO_SESSION",
       "name": "Co***Kb",
-      "last_run": "2026-12-31 15:59:59 (UTC+8)",
-      "co": 190,
-      "growth": 567,
-      "coupons": 18,
-      "continue_days": 10,
+      "last_run": "2027-01-01 04:39:35 (UTC+8)",
+      "co": 195,
+      "growth": 570,
+      "coupons": 5,
+      "continue_days": 11,
       "writeback": "已自动回写续期 Session 到 Secret `LYNKCO_SESSION`",
       "service": "",
       "paused": false,
-      "sign_status": "跳过",
+      "sign_status": "成功",
       "signed_today": true,
       "error": false,
       "tasks": [
         {
           "name": "每日安全签到",
-          "status": "跳过",
-          "detail": "今日 (2026-12-31) 已签到，幂等跳过"
+          "status": "成功",
+          "detail": "签到成功（Native 203760416 + SIGN_IN）"
         },
         {
           "name": "分享热爱任务",
-          "status": "跳过",
-          "detail": "今日「分享热爱」任务已完成，幂等跳过"
+          "status": "成功",
+          "detail": "自动分享 + 模拟浏览完成 (article=2138200313360973824)"
         },
         {
           "name": "免费优惠券拉取",
           "status": "跳过",
-          "detail": "扫描 11 张在架券，无新增符合条件的免费券（跳过条件不符 2 张、积分券 1 张）"
+          "detail": "扫描 5 张在架券，无新增符合条件的免费券（跳过条件不符 0 张、积分券 1 张）"
         }
       ],
       "service_active": true,
       "service_days": null,
-      "co_delta": 0,
-      "growth_delta": 0
+      "co_delta": 5,
+      "growth_delta": 3
     }
   ],
   "history": [
@@ -218,6 +218,15 @@
       "signed": true,
       "co": 190,
       "growth": 567
+    },
+    {
+      "t": "2027-01-01 04:39:35 (UTC+8)",
+      "account": "LYNKCO_SESSION",
+      "name": "Co***Kb",
+      "sign_status": "成功",
+      "signed": true,
+      "co": 195,
+      "growth": 570
     }
   ]
 }
